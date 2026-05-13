@@ -1,0 +1,44 @@
+# OCS OT Rules - cross-protocol OT recon, policy and anomaly heuristics for Snort 3
+# SID range: 9001500-9001599
+
+alert tcp any any -> any [102,502,2404,44818,20000] (
+    msg:"OCS-OT multi-protocol TCP SYN burst against industrial services";
+    flags:S;
+    flow:stateless;
+    detection_filter:track by_src,count 20,seconds 10;
+    classtype:network-scan;
+    priority:2;
+    metadata:service ot, protocol TCP, attack_target OT, mitre_attack T0842, created_at 2026_05_13;
+    sid:9001501; rev:1;
+)
+
+alert tcp $EXTERNAL_NET any -> $HOME_NET [102,502,2404,44818,20000] (
+    msg:"OCS-OT industrial protocol access from external source to industrial service";
+    flags:S;
+    flow:stateless;
+    ip_proto:tcp;
+    classtype:policy-violation;
+    priority:1;
+    metadata:service ot, protocol TCP, attack_target OT, mitre_attack T0883, created_at 2026_05_13;
+    sid:9001502; rev:1;
+)
+
+alert tcp any any -> any 502 (
+    msg:"OCS-OT Modbus payload on non-standard or unexpected session volume";
+    flow:to_server,established;
+    dsize:>240;
+    classtype:bad-unknown;
+    priority:2;
+    metadata:service modbus, protocol Modbus, attack_target PLC, created_at 2026_05_13;
+    sid:9001503; rev:1;
+)
+
+alert tcp any :1023 -> any [102,502,2404,44818,20000] (
+    msg:"OCS-OT industrial service connection using unusual privileged source port";
+    flow:stateless;
+    flags:S;
+    classtype:unusual-client-port-connection;
+    priority:3;
+    metadata:service ot, protocol TCP, attack_target OT, created_at 2026_05_13;
+    sid:9001504; rev:1;
+)

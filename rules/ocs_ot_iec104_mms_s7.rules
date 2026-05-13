@@ -1,0 +1,105 @@
+# OCS OT Rules - IEC104, MMS and S7CommPlus behavioral detection for Snort 3
+# SID range: 9001300-9001499
+
+alert tcp any any -> any 2404 (
+    msg:"OCS-OT IEC104 unnumbered control function observed";
+    flow:to_server,established;
+    iec104_apci_type:U;
+    classtype:protocol-command-decode;
+    priority:2;
+    metadata:service iec104, protocol IEC104, attack_target RTU, mitre_attack T0855, created_at 2026_05_13;
+    sid:9001301; rev:1;
+)
+
+alert tcp any any -> any 2404 (
+    msg:"OCS-OT IEC104 single command observed";
+    flow:to_server,established;
+    iec104_apci_type:I;
+    iec104_asdu_func:C_SC_NA_1;
+    classtype:attempted-admin;
+    priority:1;
+    metadata:service iec104, protocol IEC104, attack_target RTU, mitre_attack T0831, created_at 2026_05_13;
+    sid:9001302; rev:1;
+)
+
+alert tcp any any -> any 2404 (
+    msg:"OCS-OT IEC104 double command observed";
+    flow:to_server,established;
+    iec104_apci_type:I;
+    iec104_asdu_func:C_DC_NA_1;
+    classtype:attempted-admin;
+    priority:1;
+    metadata:service iec104, protocol IEC104, attack_target RTU, mitre_attack T0831, created_at 2026_05_13;
+    sid:9001303; rev:1;
+)
+
+alert tcp any any -> any 2404 (
+    msg:"OCS-OT IEC104 set point normalized command observed";
+    flow:to_server,established;
+    iec104_apci_type:I;
+    iec104_asdu_func:C_SE_NA_1;
+    classtype:attempted-admin;
+    priority:1;
+    metadata:service iec104, protocol IEC104, attack_target RTU, mitre_attack T0831, created_at 2026_05_13;
+    sid:9001304; rev:1;
+)
+
+alert tcp any any -> any 2404 (
+    msg:"OCS-OT IEC104 interrogation command observed";
+    flow:to_server,established;
+    iec104_apci_type:I;
+    iec104_asdu_func:C_IC_NA_1;
+    classtype:attempted-recon;
+    priority:2;
+    metadata:service iec104, protocol IEC104, attack_target RTU, mitre_attack T0842, created_at 2026_05_13;
+    sid:9001305; rev:1;
+)
+
+alert tcp any any -> any 102 (
+    msg:"OCS-OT MMS GetNameList enumeration attempt";
+    flow:to_server,established;
+    mms_func:get_name_list;
+    classtype:attempted-recon;
+    priority:2;
+    metadata:service mms, protocol MMS, attack_target IEC61850, mitre_attack T0842, created_at 2026_05_13;
+    sid:9001401; rev:1;
+)
+
+alert tcp any any -> any 102 (
+    msg:"OCS-OT MMS write service observed";
+    flow:to_server,established;
+    mms_func:write;
+    classtype:attempted-admin;
+    priority:1;
+    metadata:service mms, protocol MMS, attack_target IEC61850, mitre_attack T0831, created_at 2026_05_13;
+    sid:9001402; rev:1;
+)
+
+alert tcp any any -> any 102 (
+    msg:"OCS-OT MMS initiate request observed";
+    flow:to_server,established;
+    mms_data;
+    content:"|A8|",depth 1;
+    classtype:attempted-recon;
+    priority:3;
+    metadata:service mms, protocol MMS, attack_target IEC61850, mitre_attack T0842, created_at 2026_05_13;
+    sid:9001403; rev:1;
+)
+
+alert s7commplus (
+    msg:"OCS-OT S7CommPlus explore function observed";
+    s7commplus_func:explore;
+    classtype:attempted-recon;
+    priority:2;
+    metadata:service s7commplus, protocol S7CommPlus, attack_target PLC, mitre_attack T0842, created_at 2026_05_13;
+    sid:9001451; rev:1;
+)
+
+alert s7commplus (
+    msg:"OCS-OT S7CommPlus request opcode observed";
+    s7commplus_opcode:request;
+    classtype:protocol-command-decode;
+    priority:3;
+    metadata:service s7commplus, protocol S7CommPlus, attack_target PLC, created_at 2026_05_13;
+    sid:9001452; rev:1;
+)

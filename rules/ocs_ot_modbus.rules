@@ -1,0 +1,105 @@
+# OCS OT Rules - Modbus TCP behavioral detection for Snort 3
+# SID range: 9001000-9001099
+# Tune $HOME_NET/$EXTERNAL_NET in your snort.lua. Default headers are intentionally broad.
+
+alert tcp any any -> any 502 (
+    msg:"OCS-OT MODBUS write single coil command observed";
+    flow:to_server,established;
+    modbus_func:write_single_coil;
+    classtype:policy-violation;
+    priority:2;
+    metadata:service modbus, attack_target PLC, mitre_attack T0831, protocol Modbus, created_at 2026_05_13;
+    sid:9001001; rev:1;
+)
+
+alert tcp any any -> any 502 (
+    msg:"OCS-OT MODBUS write single register command observed";
+    flow:to_server,established;
+    modbus_func:write_single_register;
+    classtype:policy-violation;
+    priority:2;
+    metadata:service modbus, attack_target PLC, mitre_attack T0831, protocol Modbus, created_at 2026_05_13;
+    sid:9001002; rev:1;
+)
+
+alert tcp any any -> any 502 (
+    msg:"OCS-OT MODBUS write multiple coils command observed";
+    flow:to_server,established;
+    modbus_func:write_multiple_coils;
+    classtype:attempted-admin;
+    priority:1;
+    metadata:service modbus, attack_target PLC, mitre_attack T0831, protocol Modbus, created_at 2026_05_13;
+    sid:9001003; rev:1;
+)
+
+alert tcp any any -> any 502 (
+    msg:"OCS-OT MODBUS write multiple registers command observed";
+    flow:to_server,established;
+    modbus_func:write_multiple_registers;
+    classtype:attempted-admin;
+    priority:1;
+    metadata:service modbus, attack_target PLC, mitre_attack T0831, protocol Modbus, created_at 2026_05_13;
+    sid:9001004; rev:1;
+)
+
+alert tcp any any -> any 502 (
+    msg:"OCS-OT MODBUS mask write register command observed";
+    flow:to_server,established;
+    modbus_func:mask_write_register;
+    classtype:attempted-admin;
+    priority:1;
+    metadata:service modbus, attack_target PLC, mitre_attack T0831, protocol Modbus, created_at 2026_05_13;
+    sid:9001005; rev:1;
+)
+
+alert tcp any any -> any 502 (
+    msg:"OCS-OT MODBUS read/write multiple registers command observed";
+    flow:to_server,established;
+    modbus_func:write_and_read_multiple_registers;
+    classtype:attempted-admin;
+    priority:1;
+    metadata:service modbus, attack_target PLC, mitre_attack T0831, protocol Modbus, created_at 2026_05_13;
+    sid:9001006; rev:1;
+)
+
+alert tcp any any -> any 502 (
+    msg:"OCS-OT MODBUS diagnostics function observed";
+    flow:to_server,established;
+    modbus_func:diagnostics;
+    classtype:attempted-recon;
+    priority:2;
+    metadata:service modbus, attack_target PLC, mitre_attack T0842, protocol Modbus, created_at 2026_05_13;
+    sid:9001007; rev:1;
+)
+
+alert tcp any any -> any 502 (
+    msg:"OCS-OT MODBUS read device identification attempt";
+    flow:to_server,established;
+    modbus_func:read_device_identification;
+    classtype:attempted-recon;
+    priority:2;
+    metadata:service modbus, attack_target PLC, mitre_attack T0842, protocol Modbus, created_at 2026_05_13;
+    sid:9001008; rev:1;
+)
+
+alert tcp any any -> any 502 (
+    msg:"OCS-OT MODBUS write command to broadcast unit id 0";
+    flow:to_server,established;
+    modbus_unit:0;
+    modbus_func:write_multiple_registers;
+    classtype:attempted-admin;
+    priority:1;
+    metadata:service modbus, attack_target PLC, mitre_attack T0831, protocol Modbus, created_at 2026_05_13;
+    sid:9001009; rev:1;
+)
+
+alert tcp any any -> any 502 (
+    msg:"OCS-OT MODBUS high-rate write behavior from one source";
+    flow:to_server,established;
+    modbus_func:write_multiple_registers;
+    detection_filter:track by_src,count 5,seconds 10;
+    classtype:attempted-dos;
+    priority:1;
+    metadata:service modbus, attack_target PLC, mitre_attack T0814, protocol Modbus, created_at 2026_05_13;
+    sid:9001010; rev:1;
+)

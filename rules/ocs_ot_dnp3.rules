@@ -1,0 +1,82 @@
+# OCS OT Rules - DNP3 behavioral detection for Snort 3
+# SID range: 9001100-9001199
+
+alert tcp any any -> any 20000 (
+    msg:"OCS-OT DNP3 operate function observed";
+    flow:to_server,established;
+    dnp3_func:operate;
+    classtype:attempted-admin;
+    priority:1;
+    metadata:service dnp3, attack_target outstation, mitre_attack T0831, protocol DNP3, created_at 2026_05_13;
+    sid:9001101; rev:1;
+)
+
+alert tcp any any -> any 20000 (
+    msg:"OCS-OT DNP3 direct operate function observed";
+    flow:to_server,established;
+    dnp3_func:direct_operate;
+    classtype:attempted-admin;
+    priority:1;
+    metadata:service dnp3, attack_target outstation, mitre_attack T0831, protocol DNP3, created_at 2026_05_13;
+    sid:9001102; rev:1;
+)
+
+alert tcp any any -> any 20000 (
+    msg:"OCS-OT DNP3 direct operate no response function observed";
+    flow:to_server,established;
+    dnp3_func:direct_operate_nr;
+    classtype:attempted-admin;
+    priority:1;
+    metadata:service dnp3, attack_target outstation, mitre_attack T0831, protocol DNP3, created_at 2026_05_13;
+    sid:9001103; rev:1;
+)
+
+alert tcp any any -> any 20000 (
+    msg:"OCS-OT DNP3 select-before-operate activity observed";
+    flow:to_server,established;
+    dnp3_func:select;
+    classtype:attempted-admin;
+    priority:1;
+    metadata:service dnp3, attack_target outstation, mitre_attack T0831, protocol DNP3, created_at 2026_05_13;
+    sid:9001104; rev:1;
+)
+
+alert tcp any any -> any 20000 (
+    msg:"OCS-OT DNP3 cold restart command observed";
+    flow:to_server,established;
+    dnp3_func:cold_restart;
+    classtype:attempted-dos;
+    priority:1;
+    metadata:service dnp3, attack_target outstation, mitre_attack T0814, protocol DNP3, created_at 2026_05_13;
+    sid:9001105; rev:1;
+)
+
+alert tcp any any -> any 20000 (
+    msg:"OCS-OT DNP3 warm restart command observed";
+    flow:to_server,established;
+    dnp3_func:warm_restart;
+    classtype:attempted-dos;
+    priority:1;
+    metadata:service dnp3, attack_target outstation, mitre_attack T0814, protocol DNP3, created_at 2026_05_13;
+    sid:9001106; rev:1;
+)
+
+alert tcp any any -> any 20000 (
+    msg:"OCS-OT DNP3 write function observed";
+    flow:to_server,established;
+    dnp3_func:write;
+    classtype:policy-violation;
+    priority:2;
+    metadata:service dnp3, attack_target outstation, mitre_attack T0831, protocol DNP3, created_at 2026_05_13;
+    sid:9001107; rev:1;
+)
+
+alert tcp any any -> any 20000 (
+    msg:"OCS-OT DNP3 device indicator anomaly observed";
+    flow:to_client,established;
+    dnp3_ind:"config_corrupt event_buffer_overflow need_time";
+    classtype:bad-unknown;
+    priority:2;
+    metadata:service dnp3, attack_target outstation, mitre_attack T0881, protocol DNP3, created_at 2026_05_13;
+    sid:9001108; rev:1;
+)
